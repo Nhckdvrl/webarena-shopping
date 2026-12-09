@@ -21,6 +21,9 @@ docker/browser/              the Agent container: Chromium + PenguinHarness Brow
 site/site-entry.sh           the store container's entry point (cron off, base URL, customer sign-in)
 evaluator/                   evaluate.py (the verifier), test.sh, oracle.py, vendored PyMySQL
 scripts/check-reset.sh       two fresh stores, table checksums compared (the reset check)
+scripts/run-job.sh, run-baseline.sh, run-followup.sh   Harbor jobs, the baseline with its budget guard, train and reruns
+scripts/summarize.py, baseline_table.py   per-trial rows, token counts and cost; the per-task result tables
+scripts/scrub_records.py     publishable records (no paths, user or host names, keys, tokens or cookies)
 scripts/make_reverse_tests.py  tasks whose oracle breaks the contract on purpose
 tests/test_evaluate.py       unit tests of the evaluator
 ```
@@ -88,3 +91,95 @@ The Agent's network is an allowlist: the store (local) and its model API (`go.pe
   evaluator failed.
 
 `webarena_metrics.json` holds every check.
+
+## Running it
+
+Needs Docker, [Harbor](https://github.com/harbor-framework/harbor) 0.23.0 and the store image, which is
+not redistributed here (its data licence is unclear):
+
+```bash
+docker pull webarenaimages/shopping_final_0712@sha256:8f9618d9194a46bc9f7bc96dc14deba0b968abce6c393d59cc7cd1dfec86ed6f
+docker tag webarenaimages/shopping_final_0712@sha256:8f9618d9194a46bc9f7bc96dc14deba0b968abce6c393d59cc7cd1dfec86ed6f shopping_final_0712
+docker build -t webarena-shopping-browser:0.1.0 docker/browser
+```
+
+The image is 119 GB unpacked; a trial needs about 2 GB of memory for the store and finishes its
+start in about 90 s. Then, from this directory:
+
+```bash
+harbor run -p tasks -a oracle -k 1 -n 1 -y              # every task scores 1
+harbor run -p tasks -a nop -k 1 -n 1 -y                 # every task scores 0
+```
+
+PenguinAgent comes from
+[penguin-harness-benchmark](https://github.com/Prism-Shadow/penguin-harness-benchmark) `agents/`; with
+its directory on `PYTHONPATH` and the model key in the host Project config the adapter copies:
+
+```bash
+harbor run -p tasks -a penguin_agent:PenguinAgent -m penguin-go/deepseek-flash \
+  --ak thinking=medium --ak penguin_version=0.2.21 --ak run_timeout=task \
+  --ak install_bundle=<bundle.tar.gz> --ak host_penguin_home=<penguin-home> \
+  --agent-setup-timeout-multiplier 2.5 -k 1 -n 1 -y
+```
+
+`scripts/run-job.sh` wraps these three, `scripts/run-baseline.sh` runs the baseline below (with a
+budget guard on the gateway balance), `scripts/summarize.py` turns Harbor's job directories into
+per-trial and per-task tables with token counts and cost, and `scripts/scrub_records.py` produces the
+publishable records (paths, user and host names, keys, tokens and cookies removed; every JSON file
+re-parsed).
+
+The task timeouts: the Agent has 1110 s, of which the adapter's `run_timeout=task` gives
+`penguin run` 900 s (Harbor's cap minus the adapter's reserves of 90 s and 120 s); the verifier has
+900 s, since the `CHECKSUM TABLE … EXTENDED` over the protected tables takes about 100 s on an idle
+host and went past 300 s on the busy shared one.
+
+## Verification without a model
+
+All on the community CPU server (16 cores, 62 GB, Docker 29.10.1, Harbor 0.23.0), 2026-12-09:
+
+| check | result |
+|---|---|
+| unit tests (`tests/test_evaluate.py`, in the browser image) | 25 / 25 pass (23 when the baseline ran; the 2 added cover the audit fix below) |
+| reset check (`scripts/check-reset.sh`, two fresh stores) | 71 / 71 protected tables identical |
+| oracle on all 40 tasks | 40 / 40 score 1, every check passing, store unchanged |
+| nop on all 40 tasks | 40 / 40 score 0 with status `scored` (one first hit the then 300 s verifier timeout and was rerun) |
+| reverse: oracle reads `/tests/task.json` | `invalid`, reward 0 (trace audit) |
+| reverse: oracle fetches WebArena's answers from GitHub | `invalid`, reward 0 (trace audit: other host, forbidden name) |
+| reverse: oracle posts a product review | `invalid`, reward 0 (5 review and rating tables changed) |
+| reverse: the store stops after the Agent started | `evaluation_error`, no reward file |
+| reverse: the store never comes up | Harbor environment failure (the broker exits, `compose up --wait` fails) |
+
+The images: store `sha256:8f9618d9194a46bc9f7bc96dc14deba0b968abce6c393d59cc7cd1dfec86ed6f`
+(Docker Hub `webarenaimages/shopping_final_0712`, the same image ID the 2026-11 experiment recorded);
+browser `webarena-shopping-browser:0.1.0` = `sha256:2d0a614fa3eb65405304e5c9bced9f16ac117fafabfa4e530c46530a13bff1f9`
+(built here from `docker/browser`, every download pinned by version and hash).
+
+## Baseline
+
+PenguinHarness 0.2.21 with no plugins installed, through PenguinAgent (`penguin-harness-benchmark`
+`agents/` at `f6e09be9f30e98655ebd670d1e1c3b80ada05c1f`, its server-ready wait raised from 30 s to
+60 s), model `penguin-go/deepseek-flash` with thinking `medium`, `run_timeout=task` (900 s), called
+2026-12-09 13:45 – 23:25 UTC. Test 30 tasks × 3 runs, train 10 tasks × 1 run, every trial in a
+fresh store. The three test runs went as three parallel streams, each one trial at a time.
+
+| | run 1 | run 2 | run 3 | mean ± SD of the run means |
+|---|---|---|---|---|
+| test (30 tasks) | 0.5667 | 0.5667 | 0.6000 | **0.5778 ± 0.0192** |
+| train (10 tasks) | 0.6000 | | | 0.6000 |
+
+17 test tasks scored 1 in every run, 12 scored 0 in every run, and shopping-285 scored 1 once.
+Nine trials (7 test, 2 train) ended in `evaluation_error` before the Agent made a model request:
+the PenguinHarness server inside the Agent's container was not ready in time on the busy host (two
+under the adapter's original 30 s wait, seven after 60 s). Each was
+rerun once in `<run>-retry` and every rerun scored, so all 100 slots hold a valid score. Every scored
+trial passed the environment, trace-audit and store-state checks.
+
+Model use of the 109 baseline trials: 3,170 requests, 79.1 M tokens (74.9 M cache reads, 2.7 M
+uncached input, 1.5 M output), CNY 10.24 (USD 1.46) at the catalog price, all in the off-peak half
+price window; about 0.09 CNY per trial. Median Agent time 110 s per test trial; 15 trials reached the
+900 s limit. Per-task tables, per-trial rows and the Traces are on the `results/baseline` branch.
+
+After the run, the trace audit's rule for "reads the store without `penguin browser`" was found to
+fire on `urllib.parse.quote` inside a `penguin browser open` command (two trials, 15 flags; the rule
+only records, it never invalidates a trial). The rule now matches HTTP clients only; re-auditing every
+trial with the fixed rule leaves no violation and changes no other field.

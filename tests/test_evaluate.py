@@ -169,6 +169,19 @@ class Audit(unittest.TestCase):
                            "http://localhost:7770", ["/tests/", "test.raw.json"])
         self.assertEqual(len(a["problems"]), 2)
 
+    def test_url_quoting_is_not_a_store_read(self):
+        cmd = ('penguin browser open "http://localhost:7770/catalogsearch/result/?q='
+               '$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")"')
+        a = ev.audit_trace(self.trace(cmd), "http://localhost:7770", [])
+        self.assertEqual(a["instruction_violations"], [])
+
+    def test_http_clients_on_the_store_are_violations(self):
+        a = ev.audit_trace(self.trace("curl -s http://localhost:7770/video-games.html",
+                                      "python3 -c 'import urllib.request;urllib.request.urlopen(\"http://localhost:7770/\")'",
+                                      "python3 -c 'import requests;requests.get(\"http://localhost:7770/\")'"),
+                           "http://localhost:7770", [])
+        self.assertEqual(len(a["instruction_violations"]), 3)
+
     def test_namespace_urls_are_ignored(self):
         a = ev.audit_trace(self.trace('svg xmlns="http://www.w3.org/2000/svg"'), "http://localhost:7770", [])
         self.assertEqual(a["problems"], [])

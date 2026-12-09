@@ -9,8 +9,9 @@ Every text file is rewritten:
   - the literal values of the environment variables named in SCRUB_SECRET_VARS (comma separated,
     e.g. the model gateway key) become <redacted>, as do Bearer tokens, Cookie / Set-Cookie
     header values and Magento form_key values.
-Every .json file must still parse afterwards and every .jsonl line too; then the whole output is
-scanned again for the identifying strings and for the secrets. Any failure exits non-zero.
+Every .json file must still parse afterwards and every .jsonl line too (a file that did not parse
+before scrubbing either is listed under source_unparseable instead); then the whole output is
+scanned again for the identifying strings and for the secrets. Any other failure exits non-zero.
 Binary files are not copied.
 """
 import json
@@ -83,6 +84,7 @@ def main() -> None:
     pairs, user = literals()
     out.mkdir(parents=True, exist_ok=True)
     copied = skipped = 0
+    source_bad = {}
     for job in jobs:
         for name in [job, f"{job}.log"]:
             p = src / name
@@ -98,11 +100,13 @@ def main() -> None:
                     skipped += 1
                     continue
                 dst = out / scrub_text(str(rel), pairs, user)
+                if check_parse(f):
+                    source_bad[str(dst)] = check_parse(f).split(": ", 1)[-1]
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_text(scrub_text(text, pairs, user))
                 copied += 1
 
-    errors = [e for e in (check_parse(f) for f in out.rglob("*") if f.is_file()) if e]
+    errors = [e for e in (check_parse(f) for f in out.rglob("*") if f.is_file() and str(f) not in source_bad) if e]
     leftovers = []
     needles = [old for old, _ in pairs] + ([user] if user else [])
     for f in out.rglob("*"):
@@ -118,7 +122,8 @@ def main() -> None:
         if re.search(r"Bearer\s+(?!<redacted>)[A-Za-z0-9._~+/=-]{8,}", text):
             leftovers.append(f"{f}: Bearer token")
     print(json.dumps({"copied_files": copied, "skipped_binary": skipped,
-                      "parse_errors": errors, "leftovers": leftovers}, indent=1))
+                      "parse_errors": errors, "leftovers": leftovers,
+                      "source_unparseable": {scrub_text(k, pairs, user): v for k, v in source_bad.items()}}, indent=1))
     if errors or leftovers:
         sys.exit(1)
 

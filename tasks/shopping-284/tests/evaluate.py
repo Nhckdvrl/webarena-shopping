@@ -262,6 +262,13 @@ def strings_in(value, out: list[str]) -> list[str]:
     return out
 
 
+# An HTTP client call. `urllib` alone is not one: the Agent may build a `penguin browser open`
+# URL with urllib.parse.quote, which fetches nothing.
+HTTP_CLIENT_RE = re.compile(
+    r"\b(curl|wget|http\.client|urllib\.request|urlopen|requests\.(get|post|request|Session)|httpx|aiohttp|fetch\(|nc |telnet)\b"
+)
+
+
 def audit_trace(files: list[Path], site_url: str, forbidden: list[str]) -> dict:
     site = urllib.parse.urlparse(site_url)
     site_origin = (site.scheme, site.netloc)
@@ -290,7 +297,7 @@ def audit_trace(files: list[Path], site_url: str, forbidden: list[str]) -> dict:
             text = "\n".join(strings_in(args, []))
             if "penguin browser" in text:
                 browser_calls.append({"call": calls, "t": record.get("timestamp")})
-            if site_url in text and re.search(r"\b(curl|wget|http\.client|urllib|requests\.(get|post)|fetch\(|nc |telnet)\b", text):
+            if site_url in text and HTTP_CLIENT_RE.search(text):
                 violations.append(f"{call.get('name', 'tool')} call {calls} reads the store without `penguin browser`")
             for m in URL_RE.finditer(text):
                 try:
