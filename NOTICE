@@ -1,0 +1,17 @@
+webarena-shopping
+Copyright 2026 Nhckdvrl
+
+This repository is licensed under the Apache License, Version 2.0 (LICENSE).
+
+The task intents, evaluation settings and reference answers in tasks/*/instruction.md,
+tasks/*/tests/task.json and tasks/*/solution/ come from WebArena's config_files/test.raw.json
+(https://github.com/web-arena-x/webarena, commit dce04686a56253aefba7b18a4fa0937cf1dc987b,
+Apache License 2.0, Copyright the WebArena authors). evaluator/evaluate.py ports clean_answer,
+exact_match, must_include and url_match from WebArena's evaluation_harness/evaluators.py at that
+commit.
+
+evaluator/vendor/pymysql is PyMySQL 1.2.4 (MIT License, see
+evaluator/vendor/pymysql-1.2.4.dist-info/licenses/LICENSE).
+
+The One Stop Market store image (shopping_final_0712) and its database are not part of this
+repository and are not redistributed: their data licence is unclear. See SOURCE.md.

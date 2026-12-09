@@ -26,6 +26,7 @@ scripts/summarize.py, baseline_table.py   per-trial rows, token counts and cost;
 scripts/scrub_records.py     publishable records (no paths, user or host names, keys, tokens or cookies)
 scripts/make_reverse_tests.py  tasks whose oracle breaks the contract on purpose
 tests/test_evaluate.py       unit tests of the evaluator
+SOURCE.md, NOTICE, LICENSE    provenance and pins of every input; Apache-2.0 (the tasks come from WebArena, Apache-2.0)
 ```
 
 ## The tasks
