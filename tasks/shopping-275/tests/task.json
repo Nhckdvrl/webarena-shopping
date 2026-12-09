@@ -1,0 +1,16 @@
+{
+ "task_id": 275,
+ "intent": "Search for \"xbox\"",
+ "intent_template_id": 212,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/catalogsearch/result/?q=xbox",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "test"
+}

@@ -1,0 +1,21 @@
+{
+ "task_id": 386,
+ "intent": "What is the rating of Ugreen lightning to 3.5mm cable. Please round to the nearest whole number",
+ "intent_template_id": 1355,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "65 |OR| 3"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "Around 3.1 stars"
+ },
+ "split": "train"
+}

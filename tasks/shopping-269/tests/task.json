@@ -1,0 +1,16 @@
+{
+ "task_id": 269,
+ "intent": "Show me products under $25 in \"women shoes\" category",
+ "intent_template_id": 139,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/clothing-shoes-jewelry/women/shoes.html?price=0-25",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "test"
+}

@@ -1,0 +1,21 @@
+{
+ "task_id": 141,
+ "intent": "How much I spent on food-related shopping during March 2023",
+ "intent_template_id": 162,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "47.41"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "$47.41"
+ },
+ "split": "test"
+}

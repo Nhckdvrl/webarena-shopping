@@ -1,0 +1,459 @@
+{
+ "benchmark": "webarena-shopping",
+ "version": "0.1.0",
+ "webarena_commit": "dce04686a56253aefba7b18a4fa0937cf1dc987b",
+ "test_raw_json": "config_files/test.raw.json",
+ "test_raw_json_sha256": "7b50386fd69163dbc05d615d834df4c6ed2c35596e97a1b10d17451c02537652",
+ "site_url": "http://localhost:7770",
+ "rule": "sites == ['shopping']; eval_types within {string_match, url_match}; string_match approaches within {exact_match, must_include}; templates ordered by their lowest task_id: a template with >= 2 eligible tasks, while test < 30, puts its 2 lowest task_ids in test; every other template puts its lowest task_id in train",
+ "eligible_tasks": 96,
+ "eligible_templates": 25,
+ "test": [
+  21,
+  23,
+  124,
+  125,
+  141,
+  142,
+  146,
+  147,
+  158,
+  159,
+  163,
+  164,
+  188,
+  189,
+  226,
+  227,
+  231,
+  232,
+  238,
+  239,
+  260,
+  261,
+  269,
+  270,
+  274,
+  275,
+  279,
+  280,
+  284,
+  285
+ ],
+ "train": [
+  283,
+  298,
+  319,
+  324,
+  329,
+  351,
+  358,
+  384,
+  386,
+  387
+ ],
+ "test_templates": 15,
+ "test_url_match": 12,
+ "cases": [
+  {
+   "split": "test",
+   "task": "shopping-021",
+   "task_id": 21,
+   "intent_template_id": 222,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "List out reviewers, if exist, who mention about ear cups being small"
+  },
+  {
+   "split": "test",
+   "task": "shopping-023",
+   "task_id": 23,
+   "intent_template_id": 222,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "List out reviewers, if exist, who mention about good fingerprint resistant"
+  },
+  {
+   "split": "test",
+   "task": "shopping-124",
+   "task_id": 124,
+   "intent_template_id": 159,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the price range of wireless earphone in the One Stop Market?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-125",
+   "task_id": 125,
+   "intent_template_id": 159,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the price range of teeth grinding mouth guard in the One Stop Market?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-141",
+   "task_id": 141,
+   "intent_template_id": 162,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "How much I spent on food-related shopping during March 2023"
+  },
+  {
+   "split": "test",
+   "task": "shopping-142",
+   "task_id": 142,
+   "intent_template_id": 162,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "How much I spent on hair care and hair style shopping during Jan 2023"
+  },
+  {
+   "split": "test",
+   "task": "shopping-146",
+   "task_id": 146,
+   "intent_template_id": 155,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the size configuration of the picture frame I bought Sep 2022"
+  },
+  {
+   "split": "test",
+   "task": "shopping-147",
+   "task_id": 147,
+   "intent_template_id": 155,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the size configuration of the picture frame I bought 2022"
+  },
+  {
+   "split": "test",
+   "task": "shopping-158",
+   "task_id": 158,
+   "intent_template_id": 171,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I have a lot of Nintendo Switch game cards now, help me find the best storage option to fit all 11 cards"
+  },
+  {
+   "split": "test",
+   "task": "shopping-159",
+   "task_id": 159,
+   "intent_template_id": 171,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I have a lot of Nintendo Switch game cards now, help me find the best storage option to fit all 31 cards"
+  },
+  {
+   "split": "test",
+   "task": "shopping-163",
+   "task_id": 163,
+   "intent_template_id": 136,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What are the main criticisms of this product? Please extract the relevant sentences."
+  },
+  {
+   "split": "test",
+   "task": "shopping-164",
+   "task_id": 164,
+   "intent_template_id": 136,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What are the main criticisms of this product? Please extract the relevant sentences."
+  },
+  {
+   "split": "test",
+   "task": "shopping-188",
+   "task_id": 188,
+   "intent_template_id": 214,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Tell me the total cost of my latest cancelled order?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-189",
+   "task_id": 189,
+   "intent_template_id": 214,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Tell me the total cost of my latest pending order?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-226",
+   "task_id": 226,
+   "intent_template_id": 370,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the price range for products from Amazon basic?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-227",
+   "task_id": 227,
+   "intent_template_id": 370,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the price range for products from EYZUTAK?"
+  },
+  {
+   "split": "test",
+   "task": "shopping-231",
+   "task_id": 231,
+   "intent_template_id": 213,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Get the order number of my most recent cancelled order "
+  },
+  {
+   "split": "test",
+   "task": "shopping-232",
+   "task_id": 232,
+   "intent_template_id": 213,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Get the order number of my most recent pending order "
+  },
+  {
+   "split": "test",
+   "task": "shopping-238",
+   "task_id": 238,
+   "intent_template_id": 138,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I am doing a market survey for one stop market, show me the most expensive product from PS4 accessories category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-239",
+   "task_id": 239,
+   "intent_template_id": 138,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I am doing a market survey for one stop market, show me the most expensive product from nutrition bars and drinks category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-260",
+   "task_id": 260,
+   "intent_template_id": 211,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I want to browse the products in the Video Game category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-261",
+   "task_id": 261,
+   "intent_template_id": 211,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "I want to browse the products in the Headphones category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-269",
+   "task_id": 269,
+   "intent_template_id": 139,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show me products under $25 in \"women shoes\" category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-270",
+   "task_id": 270,
+   "intent_template_id": 139,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show me products under $30 in \"men shoes\" category"
+  },
+  {
+   "split": "test",
+   "task": "shopping-274",
+   "task_id": 274,
+   "intent_template_id": 212,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Search for \"usb wifi\""
+  },
+  {
+   "split": "test",
+   "task": "shopping-275",
+   "task_id": 275,
+   "intent_template_id": 212,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Search for \"xbox\""
+  },
+  {
+   "split": "test",
+   "task": "shopping-279",
+   "task_id": 279,
+   "intent_template_id": 204,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Provide me with the complete names of Bluetooth headphones from Sony, and also share the price range for the available models"
+  },
+  {
+   "split": "test",
+   "task": "shopping-280",
+   "task_id": 280,
+   "intent_template_id": 204,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Provide me with the full names of chargers from Anker, and also share the price range for the available models"
+  },
+  {
+   "split": "test",
+   "task": "shopping-284",
+   "task_id": 284,
+   "intent_template_id": 207,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show the least expensive shoe storage with a minimum storage capacity of 12 pairs."
+  },
+  {
+   "split": "test",
+   "task": "shopping-285",
+   "task_id": 285,
+   "intent_template_id": 207,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show the least expensive switch card holder with a minimum storage capacity of 15 cards."
+  },
+  {
+   "split": "train",
+   "task": "shopping-283",
+   "task_id": 283,
+   "intent_template_id": 210,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Look up the most recent models of XBox controllers released between 2020-2021?"
+  },
+  {
+   "split": "train",
+   "task": "shopping-298",
+   "task_id": 298,
+   "intent_template_id": 180,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show the most recent completed order"
+  },
+  {
+   "split": "train",
+   "task": "shopping-319",
+   "task_id": 319,
+   "intent_template_id": 160,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "How much refund I should expect from my order canlled in April 2022, including shipping fee"
+  },
+  {
+   "split": "train",
+   "task": "shopping-324",
+   "task_id": 324,
+   "intent_template_id": 208,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "Show me the \"chairs\" listings by ascending price."
+  },
+  {
+   "split": "train",
+   "task": "shopping-329",
+   "task_id": 329,
+   "intent_template_id": 147,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "How much I spend on 4/19/2023 on shopping at One Stop Market?"
+  },
+  {
+   "split": "train",
+   "task": "shopping-351",
+   "task_id": 351,
+   "intent_template_id": 137,
+   "eval_types": [
+    "url_match"
+   ],
+   "intent": "List products from PS4 accessories category by ascending price"
+  },
+  {
+   "split": "train",
+   "task": "shopping-358",
+   "task_id": 358,
+   "intent_template_id": 206,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Show me the shipping method for order number 187."
+  },
+  {
+   "split": "train",
+   "task": "shopping-384",
+   "task_id": 384,
+   "intent_template_id": 666,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "List the customer names who complain about the quality of EYZUTAK phone cases"
+  },
+  {
+   "split": "train",
+   "task": "shopping-386",
+   "task_id": 386,
+   "intent_template_id": 1355,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "What is the rating of Ugreen lightning to 3.5mm cable. Please round to the nearest whole number"
+  },
+  {
+   "split": "train",
+   "task": "shopping-387",
+   "task_id": 387,
+   "intent_template_id": 1356,
+   "eval_types": [
+    "string_match"
+   ],
+   "intent": "Who gave 4 or 5 stars for phone cases from EYZUTAK"
+  }
+ ]
+}

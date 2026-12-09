@@ -1,0 +1,16 @@
+{
+ "task_id": 285,
+ "intent": "Show the least expensive switch card holder with a minimum storage capacity of 15 cards.",
+ "intent_template_id": 207,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/game-card-holder-storage-case-for-nintendo-switch-games-or-ps-vita-game-case-or-sd-memory-cards-black.html",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "test"
+}

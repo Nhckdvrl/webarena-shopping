@@ -1,0 +1,21 @@
+[site] 08:35:44 cron left out of Supervisor
+[site] 08:35:44 nginx listens on 7770 (2 file(s))
+[site] 08:35:54 MySQL up
+Flushed cache types:
+config
+layout
+block_html
+collections
+reflection
+db_ddl
+compiled_config
+eav
+customer_notification
+config_integration
+config_integration_api
+full_page
+config_webservice
+translate
+[site] 08:36:50 base URL http://localhost:7770, cache flushed
+[site] 08:37:19 store up
+[site] 08:37:25 customer signed in; 3 session cookies handed over

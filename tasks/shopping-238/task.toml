@@ -1,0 +1,20 @@
+version = "1.0"
+
+[metadata]
+author_name = "Nhckdvrl & web-arena-x/webarena"
+difficulty = "medium"
+category = "browser-use"
+tags = ["webarena", "shopping", "test", "url_match"]
+webarena_task_id = 238
+intent_template_id = 138
+
+[agent]
+timeout_sec = 1110.0
+# The Agent reaches the store (same network namespace, localhost) and its model API only.
+network_mode = "allowlist"
+allowed_hosts = ["go.penguin.ooo"]
+
+[verifier]
+# CHECKSUM TABLE ... EXTENDED over the protected tables takes ~100 s on an idle host and over 300 s
+# on a busy shared one; a verifier timeout must not turn a slow checksum into an evaluation error.
+timeout_sec = 900.0

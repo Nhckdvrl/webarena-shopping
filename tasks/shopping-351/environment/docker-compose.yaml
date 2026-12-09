@@ -1,0 +1,24 @@
+# One trial = a fresh store container from the image, so the store is reset by construction.
+# The store shares the Agent container's network namespace and serves http://localhost:7770.
+services:
+  main:
+    command: ["/opt/webarena/start.sh"]
+    shm_size: "2gb"
+    volumes:
+      - handoff:/handoff
+    healthcheck:
+      test: ["CMD", "/opt/webarena/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 240
+      start_period: 20s
+  shopping:
+    image: shopping_final_0712
+    network_mode: "service:main"
+    # the image's own entrypoint (/docker-entrypoint.sh) runs first, as in reset-shopping.sh
+    command: ["sh", "/webarena-site/site-entry.sh"]
+    volumes:
+      - ./site:/webarena-site:ro
+      - handoff:/handoff
+volumes:
+  handoff: {}

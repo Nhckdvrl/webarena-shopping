@@ -1,0 +1,21 @@
+{
+ "task_id": 358,
+ "intent": "Show me the shipping method for order number 187.",
+ "intent_template_id": 206,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "Flat Rate - Fixed"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "Flat Rate - Fixed"
+ },
+ "split": "train"
+}

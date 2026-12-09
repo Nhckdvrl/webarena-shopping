@@ -1,0 +1,16 @@
+{
+ "task_id": 351,
+ "intent": "List products from PS4 accessories category by ascending price",
+ "intent_template_id": 137,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/video-games/playstation-4/accessories.html?product_list_order=price",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "train"
+}

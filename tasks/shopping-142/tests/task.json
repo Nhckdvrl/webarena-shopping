@@ -1,0 +1,21 @@
+{
+ "task_id": 142,
+ "intent": "How much I spent on hair care and hair style shopping during Jan 2023",
+ "intent_template_id": 162,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "95.23"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "$95.23"
+ },
+ "split": "test"
+}
