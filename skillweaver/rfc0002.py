@@ -32,6 +32,19 @@ ADAPTER = "f6e09be9f30e98655ebd670d1e1c3b80ada05c1f"
 PLUGIN_SHA = "af5e84e34df9680b559b11a95752c9ba240c610ac6d70e8ffa9d6b9d00e884a4"
 
 
+# What each arm's test phase measures. Practice proposes its own tasks on the store and uses no
+# benchmark task, so it is no train phase here (an RFC-0002 record must name benchmark tasks); its
+# size and cost are given in the final arm's summary and in meta_info's harness_setting.
+SUMMARY = {
+    "h1": ("H1: the Target's State before practice (SkillWeaver snapshot v1): the plugin's Skill with an empty API library.",
+           "H1：练习前的 Target State（SkillWeaver 快照 v1），带插件的 Skill，API 库为空。"),
+    "final": ("Final: the frozen library after 40 practice iterations on a fresh store with no task data (snapshot v33: "
+              "22 APIs and site notes). Practice: 2,986 requests, 148.1 M tokens, USD 3.00 at the MMSP list price.",
+              "final：在新商店上、不用任何题目练习 40 轮后冻结的库（快照 v33：22 个 API 和站点笔记）。"
+              "练习：2,986 次请求，1.481 亿 token，按 MMSP 标价 3.00 美元。"),
+}
+
+
 def y(v):
     """A YAML scalar (JSON is valid YAML for strings and numbers)."""
     if v is None:
@@ -105,9 +118,11 @@ def write_phase(out: Path, jobs: Path, cells, arm: str, tasks: list, cases: dict
         (out / f"attempt-{r}.yaml").write_text("\n".join(lines) + "\n")
         attempt_scores.append(statistics.mean(scores))
         sums.append(tot)
-    last = max((finished_ms(jobs, c) or 0) for c in cells.values() if c and "job" in c)
+    last = max((finished_ms(jobs, c) or 0) for (r, a, t), c in cells.items() if a == arm and c and "job" in c)
     summary = {
         "time": iso_ms(last),
+        "summary": SUMMARY[arm][0],
+        "summary_zh": SUMMARY[arm][1],
         "score_mean": round(statistics.mean(attempt_scores), 2),
         "score_std": round(statistics.stdev(attempt_scores), 2),
         "pass@k": round(100 * sum(passed.values()) / len(tasks), 2),
