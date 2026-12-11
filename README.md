@@ -184,9 +184,10 @@ Model use of the 109 baseline trials: 3,170 requests, 79.1 M tokens (74.9 M cach
 uncached input, 1.5 M output), CNY 10.24 (USD 1.46) at the catalog price, all in the off-peak half
 price window, which equals the MMSP list price of `deepseek-flash` (CNY 1 / 4 / 0.02 per M input /
 output / cache); about 0.09 CNY per trial. Median Agent time 110 s per test trial; 15 trials reached the
-900 s limit. Per-task tables, per-trial rows and the Traces (scrubbed) are kept in a separate private
-repository, `Nhckdvrl/webarena-shopping-records`, because the Traces quote the store's pages, whose data
-licence is unclear.
+900 s limit. Per-task tables, per-trial rows and the Traces (scrubbed) are kept in a separate
+repository, [`Nhckdvrl/webarena-shopping-records`](https://github.com/Nhckdvrl/webarena-shopping-records)
+(public since 2026-12-11). The Traces quote the store's pages, which come from the WebArena image;
+no image or database is published.
 
 After the run, the trace audit's rule for "reads the store without `penguin browser`" was found to
 fire on `urllib.parse.quote` inside a `penguin browser open` command (two trials, 15 flags; the rule

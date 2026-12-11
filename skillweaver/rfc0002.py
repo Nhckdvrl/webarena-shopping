@@ -45,6 +45,10 @@ SUMMARY = {
 }
 
 
+TRACE_BASE = "webarena-shopping-records/records/m137"
+EXTRA_REFS: list = []
+
+
 def y(v):
     """A YAML scalar (JSON is valid YAML for strings and numbers)."""
     if v is None:
@@ -97,7 +101,7 @@ def write_phase(out: Path, jobs: Path, cells, arm: str, tasks: list, cases: dict
                 err = ""
                 if c.get("agent_status") in ("running", "error"):
                     err = "the Agent reached the 900 s limit"
-                trace = f"webarena-shopping-records/records/m137/{c['job']}/{c['trial_dir']}/agent/penguin/traces"
+                trace = f"{TRACE_BASE}/{c['job']}/{c['trial_dir']}/agent/penguin/traces"
             else:
                 cost = dur = 0
                 n_in = n_cache = n_out = 0
@@ -165,8 +169,9 @@ def meta(exp_id: str, submit: str, algorithm: bool, state_sha: str) -> str:
         lines.append('algorithm: "skillweaver-rsi-toolkit"')
     lines += ["test_data:", f"  - {y(BENCH)}", "references:",
               '  - "https://arxiv.org/abs/2504.07079"', '  - "https://github.com/OSU-NLP-Group/SkillWeaver"',
-              '  - "https://github.com/Prism-Shadow/penguin-harness-community/issues/137"',
-              "author:", '  name: "Nhckdvrl"', '  homepage: "https://github.com/Nhckdvrl"']
+              '  - "https://github.com/Prism-Shadow/penguin-harness-community/issues/137"']
+    lines += [f"  - {y(u)}" for u in EXTRA_REFS]
+    lines += ["author:", '  name: "Nhckdvrl"', '  homepage: "https://github.com/Nhckdvrl"']
     return "\n".join(lines) + "\n"
 
 
@@ -178,7 +183,12 @@ def main() -> None:
     ap.add_argument("--h1-sha", required=True)
     ap.add_argument("--final-sha", required=True)
     ap.add_argument("--submit-time", default=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    ap.add_argument("--trace-base", default="webarena-shopping-records/records/m137",
+                    help="prefix of trace_filepath, e.g. a records-repository URL pinned to a commit")
+    ap.add_argument("--ref", action="append", default=[], help="extra reference URL for meta_info (repeatable)")
     a = ap.parse_args()
+    global TRACE_BASE, EXTRA_REFS
+    TRACE_BASE, EXTRA_REFS = a.trace_base.rstrip("/"), a.ref
     jobs = Path(a.jobs)
     cells, ledger, every, tasks = select_cells(jobs)
     cases = case_ids()
