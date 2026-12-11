@@ -205,8 +205,10 @@ container: a controller Agent with the plugin's Skill creates a Target Agent (`s
 iterations (`test_probability 0.5`, `live_site false`, no task data), then the trial collects the
 Target's State, its snapshots and the library. The project's command policy is off, because a
 sub-session's approval request would wait for a client that a headless run does not have.
-40 iterations in 6 h 21 min: 18 published a new or changed API, 16 tested one successfully, 6
-published nothing (the Judge rated the attempt unsuccessful). The library at the end: 22 APIs and a
+40 iterations in 6 h 21 min: 22 practice iterations, of which 19 published a new or changed API and
+3 published nothing (the Judge rated the attempt unsuccessful: twice over the README's 10-action
+cap, once a task whose premise was false), and 18 test iterations, of which 13 passed and 5 failed
+(all five the same API). The library at the end: 22 APIs and a
 261-line `site.md`, State version 33. One API, `add_cheapest_department_products_within_budget`,
 failed its test five times with the same page-script syntax error and stays in the library as
 practice left it. 2,986 requests, 148.1 M tokens, CNY 20.97 at the MMSP list price.
