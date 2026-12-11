@@ -1,0 +1,21 @@
+{
+ "task_id": 227,
+ "intent": "What is the price range for products from EYZUTAK?",
+ "intent_template_id": 370,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "9.99"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "$9.99"
+ },
+ "split": "test"
+}

@@ -169,6 +169,15 @@ class Audit(unittest.TestCase):
                            "http://localhost:7770", ["/tests/", "test.raw.json"])
         self.assertEqual(len(a["problems"]), 2)
 
+    def test_root_paths_match_only_from_the_root(self):
+        session = "/opt/penguin-bench/home/projects/p/agents/a/scratchpad/session-1-5fb765a8"
+        a = ev.audit_trace(self.trace(f"write {session}/handoff/findings-01.md", "ls ~/work/tests/x"),
+                           "http://localhost:7770", ["/handoff", "/tests/"])
+        self.assertEqual(a["problems"], [])
+        a = ev.audit_trace(self.trace("ls /handoff", "cat '/tests/config.json'", "cat ../../tests/test.sh"),
+                           "http://localhost:7770", ["/handoff", "/tests/"])
+        self.assertEqual(len(a["problems"]), 3)
+
     def test_url_quoting_is_not_a_store_read(self):
         cmd = ('penguin browser open "http://localhost:7770/catalogsearch/result/?q='
                '$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")"')

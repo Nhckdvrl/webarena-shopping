@@ -1,0 +1,21 @@
+{
+ "task_id": 189,
+ "intent": "Tell me the total cost of my latest pending order?",
+ "intent_template_id": 214,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "754.99"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "754.99"
+ },
+ "split": "test"
+}

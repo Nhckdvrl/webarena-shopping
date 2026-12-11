@@ -1,0 +1,16 @@
+{
+ "task_id": 274,
+ "intent": "Search for \"usb wifi\"",
+ "intent_template_id": 212,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/catalogsearch/result/?q=usb+wifi",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "test"
+}

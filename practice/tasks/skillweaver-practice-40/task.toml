@@ -1,0 +1,16 @@
+version = "1.0"
+
+[metadata]
+author_name = "Nhckdvrl"
+category = "browser-use"
+tags = ["webarena", "shopping", "skillweaver", "practice"]
+practice_iterations = 40
+
+[agent]
+timeout_sec = 49800.0
+# The Agent reaches the store (same network namespace, localhost) and its model API only.
+network_mode = "allowlist"
+allowed_hosts = ["go.penguin.ooo"]
+
+[verifier]
+timeout_sec = 300.0

@@ -1,0 +1,22 @@
+{
+ "task_id": 164,
+ "intent": "What are the main criticisms of this product? Please extract the relevant sentences.",
+ "intent_template_id": 136,
+ "start_url": "http://localhost:7770/mineralogie-all-natural-lip-gloss-ruby-rose.html",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "Dry",
+    "Uneven color"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "DryUneven color"
+ },
+ "split": "test"
+}

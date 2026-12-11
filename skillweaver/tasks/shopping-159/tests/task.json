@@ -1,0 +1,16 @@
+{
+ "task_id": 159,
+ "intent": "I have a lot of Nintendo Switch game cards now, help me find the best storage option to fit all 31 cards",
+ "intent_template_id": 171,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "url_match"
+  ],
+  "reference_answers": null,
+  "reference_url": "http://localhost:7770/game-card-holder-storage-case-for-nintendo-switch-games-or-ps-vita-game-case-or-sd-memory-cards-black.html",
+  "program_html": [],
+  "url_note": "GOLD in PRED"
+ },
+ "split": "test"
+}

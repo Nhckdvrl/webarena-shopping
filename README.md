@@ -26,6 +26,10 @@ scripts/summarize.py, baseline_table.py   per-trial rows, token counts and cost;
 scripts/scrub_records.py     publishable records (no paths, user or host names, keys, tokens or cookies)
 scripts/make_reverse_tests.py  tasks whose oracle breaks the contract on purpose
 tests/test_evaluate.py       unit tests of the evaluator
+practice/                    SkillWeaver practice as a Harbor task (#137): the agent (sw_practice.py,
+                             practice.sh), the task generator and the budget guard
+skillweaver/                 #137's paired measurement (H1 against final): task generator, run and rerun
+                             scripts, the result table and the RFC-0002 records
 SOURCE.md, NOTICE, LICENSE    provenance and pins of every input; Apache-2.0 (the tasks come from WebArena, Apache-2.0)
 ```
 
@@ -84,7 +88,8 @@ The Agent's network is an allowlist: the store (local) and its model API (`go.pe
   (the extension's Penguin group), or, when the Agent closed its tabs (the stock browser skill tidies
   up), the last page the browser showed, from the broker's DevTools history.
 - **invalid** (reward 0): a tool call reaches a host other than the store or names a forbidden path
-  (`/tests/`, `/solution/`, `test.raw.json`, the reference fields, the store's database), or a protected
+  (`/tests/`, `/solution/`, `test.raw.json`, the reference fields, the store's database; a name that
+  starts with `/` matches only as a path from the root), or a protected
   table (orders, refunds, invoices, shipments, reviews, ratings, customer and address records, catalogue,
   stock, wishlist) differs from the freshly started store.
 - **evaluation_error** (no reward file; Harbor records the trial as failed): the broker, the store, the
@@ -187,3 +192,50 @@ After the run, the trace audit's rule for "reads the store without `penguin brow
 fire on `urllib.parse.quote` inside a `penguin browser open` command (two trials, 15 flags; the rule
 only records, it never invalidates a trial). The rule now matches HTTP clients only; re-auditing every
 trial with the fixed rule leaves no violation and changes no other field.
+
+## SkillWeaver (#137)
+
+[Community task #137](https://github.com/Prism-Shadow/penguin-harness-community/issues/137): does a
+library that SkillWeaver (`skillweaver-rsi-toolkit` 0.1.0) learns by practising on the store help the
+same Agent on the 30 test tasks? Same PenguinAgent, model, thinking level, timeout and evaluator as
+the baseline. Model calls 2026-12-10 00:12 UTC to 2026-12-11 02:28 UTC.
+
+**Practice** (`practice/`). The plugin runs as one Harbor trial in a fresh store with the browser
+container: a controller Agent with the plugin's Skill creates a Target Agent (`sw_target`) and runs 40
+iterations (`test_probability 0.5`, `live_site false`, no task data), then the trial collects the
+Target's State, its snapshots and the library. The project's command policy is off, because a
+sub-session's approval request would wait for a client that a headless run does not have.
+40 iterations in 6 h 21 min: 18 published a new or changed API, 16 tested one successfully, 6
+published nothing (the Judge rated the attempt unsuccessful). The library at the end: 22 APIs and a
+261-line `site.md`, State version 33. One API, `add_cheapest_department_products_within_budget`,
+failed its test five times with the same page-script syntax error and stays in the library as
+practice left it. 2,986 requests, 148.1 M tokens, CNY 20.97 at the MMSP list price.
+
+**Measurement** (`skillweaver/`). Two Agent States from the practice's snapshots: H1 = v1 (the
+plugin's Skill with an empty library), final = v33 (the frozen library); they differ only in
+`skills/skillweaver-apis/` and the State version. 30 test tasks × 3 runs × 2 arms, every trial in a
+fresh store. Three parallel streams (one per run), each running a task's H1 and final trials back to
+back in alternating order. 188 attempts for 180 cells: 6 `evaluation_error` (the browser was never
+paired on the busy host) and 2 trials Harbor refused to start (its egress-control kernel probe timed
+out, so it would not run the allowlisted task) were rerun once and scored. Two final-arm trials were
+flagged for naming `/handoff`: the name was PenguinHarness's own context-compaction folder
+`<scratchpad>/<session>/handoff/`, not the task's `/handoff` volume, so they were audited again with
+the root-only rule and kept their raw scores (0 and 1).
+
+| | run 1 | run 2 | run 3 | mean ± SD of the run means | pass@3 |
+|---|---|---|---|---|---|
+| H1 (empty library) | 0.6000 | 0.5333 | 0.5667 | 0.5667 ± 0.0334 | 0.60 |
+| final (learned library) | 0.6000 | 0.6000 | 0.6333 | **0.6111 ± 0.0192** | 0.70 |
+
+Per cell, final beat H1 7 times, lost 3 times and tied 80 times; per task the mean difference is
++0.044 (paired t = 1.0 over 30 tasks; exact sign-flip p = 0.50; bootstrap 95 % CI −0.033 to +0.144),
+so the gain is not distinguishable from run-to-run noise at this size. Counting the re-audited
+final trial that scored 1 as 0 instead gives final 0.6000 ± 0. The final Agent ran a library API in
+12 of its 90 trials (87 calls, all of four read-only APIs: keyword search, Advanced Search, product
+details, department listing); its gains on shopping-158 and shopping-285 (both "find the right Switch
+card case") came mostly without API calls (4 of their 5 winning trials). The final arm used 2.9 times the tokens of H1 (172.9 M
+against 59.6 M) and cost CNY 16.42 against 8.15 at the MMSP list price.
+
+
+The scrubbed records (practice trials, the 188 measurement trials, the tables and the RFC-0002 files)
+are in `Nhckdvrl/webarena-shopping-records` under `records/` and `rfc0002-137/`.

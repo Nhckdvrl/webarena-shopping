@@ -1,0 +1,22 @@
+{
+ "task_id": 226,
+ "intent": "What is the price range for products from Amazon basic?",
+ "intent_template_id": 370,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "5.49",
+    "375.19"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "$5.49 - $375.19"
+ },
+ "split": "test"
+}

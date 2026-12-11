@@ -1,0 +1,21 @@
+{
+ "task_id": 231,
+ "intent": "Get the order number of my most recent cancelled order ",
+ "intent_template_id": 213,
+ "start_url": "http://localhost:7770",
+ "eval": {
+  "eval_types": [
+   "string_match"
+  ],
+  "reference_answers": {
+   "must_include": [
+    "170"
+   ]
+  },
+  "reference_url": "",
+  "program_html": [],
+  "string_note": "",
+  "reference_answer_raw_annotation": "000000170"
+ },
+ "split": "test"
+}

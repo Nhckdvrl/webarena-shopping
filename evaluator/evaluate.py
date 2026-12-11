@@ -269,10 +269,19 @@ HTTP_CLIENT_RE = re.compile(
 )
 
 
+def forbidden_pattern(needle: str) -> re.Pattern:
+    """A forbidden name as a pattern. One that starts with `/` is a path from the root of the
+    container: it does not match the same name as a later segment of another path, such as the
+    `handoff/` folder PenguinHarness writes inside a Session's scratchpad when it compacts the
+    context (`.../scratchpad/<session>/handoff/`). `../tests/` still matches."""
+    n = needle.replace("\\", "/").lower()
+    return re.compile((r"(?<![a-z0-9_-])" if n.startswith("/") else "") + re.escape(n))
+
+
 def audit_trace(files: list[Path], site_url: str, forbidden: list[str]) -> dict:
     site = urllib.parse.urlparse(site_url)
     site_origin = (site.scheme, site.netloc)
-    needles = [(f, f.replace("\\", "/").lower()) for f in forbidden]
+    needles = [(f, forbidden_pattern(f)) for f in forbidden]
     other_hosts, local_hosts, problems, violations = set(), set(), [], []
     calls = 0
     browser_calls = []
@@ -314,7 +323,7 @@ def audit_trace(files: list[Path], site_url: str, forbidden: list[str]) -> dict:
                 problems.append(f"{call.get('name', 'tool')} call {calls} reaches {url.scheme}://{url.netloc}")
             flat = text.replace("\\", "/").lower()
             for raw, needle in needles:
-                if needle in flat:
+                if needle.search(flat):
                     problems.append(f"{call.get('name', 'tool')} call {calls} names forbidden {raw}")
     return {
         "files": len(files),
