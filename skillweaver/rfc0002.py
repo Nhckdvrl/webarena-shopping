@@ -10,7 +10,8 @@ measure_table.py chooses them).
 Scores are the packages' rubric scale (reward x 100). Cost is the MMSP list price of deepseek-flash
 on Penguin Go, the provider used (CNY per million tokens: input 1, output 4, cache 0.02), in USD at
 7 CNY per USD. duration_ms of a task is the Agent's wall time; a phase's cost, duration and tokens
-are those of one attempt (the 30 tasks of a run), averaged over the attempts.
+are those of one attempt (the 30 tasks of a run), averaged over the attempts. The final arm's summary
+sets its absolute numbers beside H1's.
 """
 import argparse
 import datetime as dt
@@ -82,7 +83,43 @@ def finished_ms(jobs: Path, row) -> int | None:
         return None
 
 
-def write_phase(out: Path, jobs: Path, cells, arm: str, tasks: list, cases: dict) -> dict:
+def versus(s: dict, base: dict, cells, arm: str, tasks: list) -> tuple[str, str]:
+    """The arm's absolute numbers next to H1's (base): scores, paired cells, library use, time, tokens, cost."""
+    pair = {"better": 0, "worse": 0, "same": 0}
+    for r in (1, 2, 3):
+        for t in tasks:
+            a, b = cells.get((r, arm, t)), cells.get((r, "h1", t))
+            if a and b and a.get("score") is not None and b.get("score") is not None:
+                pair["better" if a["score"] > b["score"] else "worse" if a["score"] < b["score"] else "same"] += 1
+    used = [c["api_calls"] for (r, x, t), c in cells.items() if x == arm and c and c.get("api_calls")]
+    names = {}
+    for calls in used:
+        for n in calls:
+            names[n] = names.get(n, 0) + 1
+    ranked = sorted(names.items(), key=lambda x: -x[1])
+    apis, apis_zh = ", ".join(f"{n} {k}" for n, k in ranked), "、".join(f"{n} {k}" for n, k in ranked)
+    att = lambda d: "/".join(f"{x:.2f}" for x in d["attempts"])
+    m = lambda v: f"{v / 1e6:.2f}"
+    h = lambda ms: f"{ms / 3.6e6:.2f}"
+    n = sum(pair.values())
+    en = (f" Against H1 (the same 30 tasks, 3 paired attempts): score {s['score_mean']:.2f} vs {base['score_mean']:.2f} "
+          f"(attempts {att(s)} vs {att(base)}), pass@3 {s['pass@k']:.1f} vs {base['pass@k']:.1f}; of {n} paired cells "
+          f"{pair['better']} better, {pair['worse']} worse, {pair['same']} equal. Library APIs called in {len(used)} of {n} cells, "
+          f"{sum(map(len, used))} calls ({apis}). Per attempt (mean over 3): Agent time over the 30 tasks {h(s['duration_ms'])} h "
+          f"vs {h(base['duration_ms'])} h, input tokens {m(s['n_input_tokens'])} M vs {m(base['n_input_tokens'])} M (cached "
+          f"{m(s['n_cache_tokens'])} M vs {m(base['n_cache_tokens'])} M), output tokens {m(s['n_output_tokens'])} M vs "
+          f"{m(base['n_output_tokens'])} M, USD {s['cost']:.2f} vs {base['cost']:.2f}.")
+    zh = (f"与 H1 对比（同 30 题，3 轮成对）：得分 {s['score_mean']:.2f} 对 {base['score_mean']:.2f}（各轮 {att(s)} 对 "
+          f"{att(base)}），pass@3 {s['pass@k']:.1f} 对 {base['pass@k']:.1f}；{n} 个成对格中 {pair['better']} 格更好、"
+          f"{pair['worse']} 格更差、{pair['same']} 格相同。{n} 格中有 {len(used)} 格调用了库 API，共 {sum(map(len, used))} 次"
+          f"（{apis_zh}）。每轮平均：30 题的 Agent 用时 {h(s['duration_ms'])} 小时对 {h(base['duration_ms'])} 小时，输入 token "
+          f"{m(s['n_input_tokens'])} M 对 {m(base['n_input_tokens'])} M（其中缓存 {m(s['n_cache_tokens'])} M 对 "
+          f"{m(base['n_cache_tokens'])} M），输出 token {m(s['n_output_tokens'])} M 对 {m(base['n_output_tokens'])} M，"
+          f"花费 {s['cost']:.2f} 美元对 {base['cost']:.2f} 美元。")
+    return en, zh
+
+
+def write_phase(out: Path, jobs: Path, cells, arm: str, tasks: list, cases: dict, base: dict | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     attempt_scores, sums = [], []
     passed = {t: False for t in tasks}
@@ -137,8 +174,12 @@ def write_phase(out: Path, jobs: Path, cells, arm: str, tasks: list, cases: dict
         "n_cache_tokens": round(statistics.mean(s["cache"] for s in sums)),
         "n_output_tokens": round(statistics.mean(s["out"] for s in sums)),
     }
-    (out / "summary.yaml").write_text("".join(f"{k}: {y(v)}\n" for k, v in summary.items()))
     summary["attempts"] = [round(s, 2) for s in attempt_scores]
+    if base:
+        en, zh = versus(summary, base, cells, arm, tasks)
+        summary["summary"] += en
+        summary["summary_zh"] += zh
+    (out / "summary.yaml").write_text("".join(f"{k}: {y(v)}\n" for k, v in summary.items() if k != "attempts"))
     return summary
 
 
@@ -199,7 +240,7 @@ def main() -> None:
         d = Path(a.out) / LEADERBOARD / exp
         d.mkdir(parents=True, exist_ok=True)
         (d / "meta_info.yaml").write_text(meta(exp, a.submit_time, algo, sha))
-        res[arm] = {"experiment_id": exp, **write_phase(d / "test", jobs, cells, arm, tasks, cases)}
+        res[arm] = {"experiment_id": exp, **write_phase(d / "test", jobs, cells, arm, tasks, cases, res.get("h1"))}
     print(json.dumps(res, indent=1))
 
 
